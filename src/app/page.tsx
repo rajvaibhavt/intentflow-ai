@@ -1,67 +1,172 @@
-import Image from "next/image";
+
+"use client";
+
+import { useState } from "react";
+import Sidebar from "@/components/layout/Sidebar";
+import { planWorkflow } from "@/features/execution/workflow-planner";
+import type { Workflow } from "@/lib/validation/workflow";
+import { ArrowUpRight, Clock3, Workflow as WorkflowIcon, ShieldCheck } from "lucide-react";
+import "./dashboard.css";
+
+const examples = [
+  "Find today's undelivered orders and prepare a report",
+  "Identify failed payments",
+  "Generate this week's sales report",
+];
+
+const overviewItems = [
+  { label: "Total workflows", value: "—", description: "No workflows created yet", icon: WorkflowIcon },
+  { label: "Recent activity", value: "—", description: "Activity will appear here", icon: Clock3 },
+  { label: "Completed workflows", value: "—", description: "No completed workflows yet", icon: ArrowUpRight },
+];
 
 export default function Home() {
+  const [command, setCommand] = useState("");
+  const [workflow, setWorkflow] = useState<Workflow | null>(null);
+  const [error, setError] = useState("");
+
+  const handleSubmit = () => {
+    try {
+      const plannedWorkflow = planWorkflow(command);
+      setWorkflow(plannedWorkflow);
+      setError("");
+    } catch (error) {
+      setWorkflow(null);
+      setError(error instanceof Error ? error.message : "Unable to generate workflow.");
+    }
+  };
+
+  const handleExampleClick = (example: string) => {
+    setCommand(example);
+    setWorkflow(null);
+    setError("");
+  };
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
+    <div className="dashboard">
+      <Sidebar />
+
+      <main className="dashboard-main">
+        <header className="dashboard-header">
+          <p className="breadcrumb">Workspace / Overview</p>
+          <button className="new-workflow-button" disabled>
+            <span>+</span>
+            New workflow
+          </button>
+        </header>
+
+        <div className="dashboard-content">
+          <section className="welcome-section">
+            <h1>Good morning</h1>
+            <p>Manage your business operations through natural language.</p>
+          </section>
+
+          <section className="command-section">
+            <div className="command-heading">
+              <WorkflowIcon size={19} />
+              <h2>What would you like to accomplish?</h2>
+            </div>
+
+            <textarea
+              className="command-input"
+              value={command}
+              onChange={(event) => {
+                setCommand(event.target.value);
+                setWorkflow(null);
+                setError("");
+              }}
+              placeholder="Describe a task in your own words..."
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+            <div className="example-section">
+              <p>Try an example</p>
+              <div className="example-list">
+                {examples.map((example) => (
+                  <button
+                    key={example}
+                    className="example-button"
+                    onClick={() => handleExampleClick(example)}
+                    type="button"
+                  >
+                    {example}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {error && <p className="workflow-error" role="alert">{error}</p>}
+
+            <div className="command-footer">
+              <div className="review-note">
+                <ShieldCheck size={15} />
+                <span>Actions are reviewed before execution.</span>
+              </div>
+
+              <button
+                className="generate-button"
+                disabled={!command.trim()}
+                onClick={handleSubmit}
+              >
+                Generate workflow
+                <ArrowUpRight size={16} />
+              </button>
+            </div>
+          </section>
+
+          {workflow && (
+            <section className="workflow-preview">
+              <div className="workflow-preview-header">
+                <div>
+                  <p className="workflow-eyebrow">WORKFLOW PREVIEW</p>
+                  <h2>{workflow.title}</h2>
+                </div>
+                <span className="workflow-status">{workflow.status}</span>
+              </div>
+
+              <p className="workflow-prompt">{workflow.originalPrompt}</p>
+
+              <div className="workflow-actions">
+                {workflow.actions.map((action, index) => (
+                  <article className="workflow-action" key={action.id}>
+                    <span className="action-number">{index + 1}</span>
+                    <div className="action-details">
+                      <h3>{action.description}</h3>
+                      <p>{action.type.replaceAll("_", " ")}</p>
+                    </div>
+                    <span className="action-state">{action.status}</span>
+                  </article>
+                ))}
+              </div>
+
+              <p className="workflow-disclaimer">
+                This is a proposed plan. No business operations have been executed.
+              </p>
+            </section>
+          )}
+
+          <section className="overview-section">
+            <div className="section-heading">
+              <h2>Workspace overview</h2>
+              <span>Getting started</span>
+            </div>
+
+            <div className="overview-grid">
+              {overviewItems.map((item) => {
+                const Icon = item.icon;
+
+                return (
+                  <article className="overview-card" key={item.label}>
+                    <div className="overview-card-heading">
+                      <h3>{item.label}</h3>
+                      <Icon size={19} />
+                    </div>
+                    <p className="overview-value">{item.value}</p>
+                    <p className="overview-description">{item.description}</p>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
         </div>
       </main>
     </div>
