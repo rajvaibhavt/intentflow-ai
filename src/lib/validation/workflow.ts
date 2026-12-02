@@ -38,6 +38,8 @@ const WorkflowActionSchema = z.discriminatedUnion("type", [
     status: ActionStatusSchema,
     requiresApproval: z.boolean(),
     parameters: z.object({
+      startDate: z.string().date(),
+      endDate: z.string().date(),
       statuses: z.array(OrderStatusSchema).min(1),
     }).strict(),
   }).strict(),

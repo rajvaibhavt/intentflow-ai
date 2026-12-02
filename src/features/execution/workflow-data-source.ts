@@ -24,7 +24,7 @@ export interface WorkflowDataSource {
     endDate: string,
   ): Promise<OrderRecord[]>;
 
-  filterOrders(statuses: OrderStatus[]): Promise<OrderRecord[]>;
+  filterOrders( startDate: string, endDate: string, statuses: OrderStatus[]): Promise<OrderRecord[]>;
 
   findFailedPayments(date?: string): Promise<FailedPaymentRecord[]>;
 

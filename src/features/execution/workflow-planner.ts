@@ -192,6 +192,8 @@ export function planWorkflow(prompt: string): Workflow {
         status: "pending",
         requiresApproval: false,
         parameters: {
+           startDate: dateRange.startDate,
+  endDate: dateRange.endDate,
           statuses: [...new Set(statuses)],
         },
       });
