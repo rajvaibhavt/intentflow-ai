@@ -151,13 +151,36 @@ export function planWorkflow(prompt: string): Workflow {
   }
 
   const actions: Workflow["actions"] = [];
+ const updateMatch = normalizedPrompt.match(
+  /update order ([0-9a-f-]+) to ([a-z ]+)/i,
+);
 
+if (updateMatch) {
+  const orderId = updateMatch[1];
+  const requestedStatus = orderStatusKeywords.find(({ keywords }) =>
+    keywords.some((keyword) => updateMatch[2].includes(keyword)),
+  );
+
+  if (requestedStatus) {
+    actions.push({
+      id: createId(),
+      type: "update_order_status",
+      description: `Update order status to ${requestedStatus.status}.`,
+      status: "pending",
+      requiresApproval: true,
+      parameters: {
+        orderId,
+        status: requestedStatus.status,
+      },
+    });
+  }
+}
   const requestsOrders =
     normalizedPrompt.includes("order") ||
     normalizedPrompt.includes("undelivered") ||
     normalizedPrompt.includes("not delivered");
 
-  if (requestsOrders) {
+  if ( requestsOrders && !updateMatch ) {
     const dateRange = getDateRange(normalizedPrompt);
 
     actions.push({
