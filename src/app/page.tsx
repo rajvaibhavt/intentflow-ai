@@ -3,7 +3,6 @@
 
 import { useState } from "react";
 import Sidebar from "@/components/layout/Sidebar";
-import { planWorkflow } from "@/features/execution/workflow-planner";
 import type { Workflow } from "@/lib/validation/workflow";
 import { ArrowUpRight, Clock3, Workflow as WorkflowIcon, ShieldCheck } from "lucide-react";
 import "./dashboard.css";
@@ -24,21 +23,43 @@ export default function Home() {
   const [command, setCommand] = useState("");
   const [workflow, setWorkflow] = useState<Workflow | null>(null);
   const [error, setError] = useState("");
+  const [results, setResults] = useState<
+  { actionId: string; status: string; error?: string,result?: unknown }[]
+>([]);
+ const handleSubmit = async () => {
+  try {
+    const response = await fetch("/api/workflows/execute", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ prompt: command }),
+    });
 
-  const handleSubmit = () => {
-    try {
-      const plannedWorkflow = planWorkflow(command);
-      setWorkflow(plannedWorkflow);
-      setError("");
-    } catch (error) {
-      setWorkflow(null);
-      setError(error instanceof Error ? error.message : "Unable to generate workflow.");
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error ?? "Unable to execute workflow.");
     }
-  };
+
+    setWorkflow(data.workflow);
+    setResults(data.results ?? []);
+    setError("");
+  } catch (error) {
+    setWorkflow(null);
+    setResults([]);
+    setError(
+      error instanceof Error
+        ? error.message
+        : "Unable to execute workflow.",
+    );
+  }
+};
 
   const handleExampleClick = (example: string) => {
     setCommand(example);
     setWorkflow(null);
+    setResults([]);
     setError("");
   };
 
@@ -73,6 +94,7 @@ export default function Home() {
               onChange={(event) => {
                 setCommand(event.target.value);
                 setWorkflow(null);
+                setResults([]);
                 setError("");
               }}
               placeholder="Describe a task in your own words..."
@@ -132,14 +154,28 @@ export default function Home() {
                     <div className="action-details">
                       <h3>{action.description}</h3>
                       <p>{action.type.replaceAll("_", " ")}</p>
-                    </div>
-                    <span className="action-state">{action.status}</span>
+                    
+                    <span className="action-state">
+  {results.find((result) => result.actionId === action.id)?.status ??
+    action.status}
+</span>
+{results.find((result) => result.actionId === action.id)?.result !==
+  undefined && (
+  <pre className="action-result">
+    {JSON.stringify(
+      results.find((result) => result.actionId === action.id)?.result,
+      null,
+      2,
+    )}
+  </pre>
+)}
+</div>
                   </article>
                 ))}
               </div>
 
               <p className="workflow-disclaimer">
-                This is a proposed plan. No business operations have been executed.
+                Read-only actions may run immediately. Changes to business data require approval.
               </p>
             </section>
           )}

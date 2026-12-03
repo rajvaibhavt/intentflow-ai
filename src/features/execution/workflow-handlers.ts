@@ -21,7 +21,7 @@ export function createWorkflowHandlers(
 
     filter_orders: async (action) => {
   if (action.type !== "filter_orders") throw new Error("Invalid action type.");
-  return dataSource.filterOrders(action.parameters.statuses);
+  return dataSource.filterOrders(action.parameters.startDate,action.parameters.endDate,action.parameters.statuses);
 },
 
     find_failed_payments: async (action) => {

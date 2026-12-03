@@ -34,7 +34,7 @@ describe("createWorkflowHandlers", () => {
     );
   });
 
-  it("passes statuses to filterOrders", async () => {
+    it("passes the date range and statuses to filterOrders", async () => {
     const handlers = createWorkflowHandlers(dataSource);
 
     await handlers.filter_orders?.({
@@ -44,11 +44,17 @@ describe("createWorkflowHandlers", () => {
       status: "pending",
       requiresApproval: false,
       parameters: {
+        startDate: "2026-12-02",
+        endDate: "2026-12-03",
         statuses: ["packed"],
       },
     });
 
-    expect(dataSource.filterOrders).toHaveBeenCalledWith(["packed"]);
+    expect(dataSource.filterOrders).toHaveBeenCalledWith(
+      "2026-12-02",
+      "2026-12-03",
+      ["packed"],
+    );
   });
 
   it("passes the date to findFailedPayments", async () => {
