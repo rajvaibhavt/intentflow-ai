@@ -27,6 +27,7 @@ export default function Home() {
   { actionId: string; status: string; error?: string,result?: unknown }[]
 >([]);
 const [approvalId, setApprovalId] = useState<string | null>(null);
+const [rejected, setRejected] = useState(false);
  const handleSubmit = async () => {
   try {
     const response = await fetch("/api/workflows/execute", {
@@ -46,11 +47,13 @@ const [approvalId, setApprovalId] = useState<string | null>(null);
     setWorkflow(data.workflow);
     setResults(data.results ?? []);
     setApprovalId(data.approvalId ?? null);
+    setRejected(false);
     setError("");
   } catch (error) {
     setWorkflow(null);
     setResults([]);
     setApprovalId(null);
+     setRejected(false);
     setError(
       error instanceof Error
         ? error.message
@@ -88,11 +91,41 @@ const handleApprove = async () => {
     );
   }
 }; 
+const handleReject = async () => {
+  if (!approvalId) return;
+
+  try {
+    const response = await fetch("/api/workflows/reject", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ approvalId }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error ?? "Unable to reject workflow.");
+    }
+
+    setApprovalId(null);
+    setRejected(true);
+    setError("");
+  } catch (error) {
+    setError(
+      error instanceof Error
+        ? error.message
+        : "Unable to reject workflow.",
+    );
+  }
+};
   const handleExampleClick = (example: string) => {
     setCommand(example);
     setWorkflow(null);
     setResults([]);
     setApprovalId(null);
+    setRejected(false);
     setError("");
   };
 
@@ -129,6 +162,7 @@ const handleApprove = async () => {
                 setWorkflow(null);
                 setResults([]);
                 setApprovalId(null);
+                 setRejected(false);
                 setError("");
               }}
               placeholder="Describe a task in your own words..."
@@ -191,7 +225,7 @@ const handleApprove = async () => {
                     
                     <span className="action-state">
   {results.find((result) => result.actionId === action.id)?.status ??
-    action.status}
+    action.requiresApproval ? "Requires approval" : action.status}
 </span>
 {results.find((result) => result.actionId === action.id)?.result !==
   undefined && (
@@ -207,14 +241,28 @@ const handleApprove = async () => {
                   </article>
                 ))}
               </div>
-           {approvalId && (
-  <button
-    className="generate-button"
-    type="button"
-    onClick={handleApprove}
-  >
-    Approve workflow
-  </button>
+          {approvalId && (
+  <div className="approval-actions">
+    <button
+      className="generate-button"
+      type="button"
+      onClick={handleApprove}
+    >
+      Approve workflow
+    </button>
+
+    <button
+      className="generate-button"
+      type="button"
+      onClick={handleReject}
+    >
+      Reject workflow
+    </button>
+  </div>
+)}
+
+{rejected && (
+  <p role="status">Workflow rejected. Pending changes were not applied.</p>
 )}
               <p className="workflow-disclaimer">
                 Read-only actions may run immediately. Changes to business data require approval.
