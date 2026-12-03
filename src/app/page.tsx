@@ -26,6 +26,7 @@ export default function Home() {
   const [results, setResults] = useState<
   { actionId: string; status: string; error?: string,result?: unknown }[]
 >([]);
+const [approvalId, setApprovalId] = useState<string | null>(null);
  const handleSubmit = async () => {
   try {
     const response = await fetch("/api/workflows/execute", {
@@ -44,10 +45,12 @@ export default function Home() {
 
     setWorkflow(data.workflow);
     setResults(data.results ?? []);
+    setApprovalId(data.approvalId ?? null);
     setError("");
   } catch (error) {
     setWorkflow(null);
     setResults([]);
+    setApprovalId(null);
     setError(
       error instanceof Error
         ? error.message
@@ -55,11 +58,41 @@ export default function Home() {
     );
   }
 };
+   
+const handleApprove = async () => {
+  if (!approvalId) return;
 
+  try {
+    const response = await fetch("/api/workflows/approve", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ approvalId }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error ?? "Unable to approve workflow.");
+    }
+
+    setResults(data.results ?? []);
+    setApprovalId(null);
+    setError("");
+  } catch (error) {
+    setError(
+      error instanceof Error
+        ? error.message
+        : "Unable to approve workflow.",
+    );
+  }
+}; 
   const handleExampleClick = (example: string) => {
     setCommand(example);
     setWorkflow(null);
     setResults([]);
+    setApprovalId(null);
     setError("");
   };
 
@@ -95,6 +128,7 @@ export default function Home() {
                 setCommand(event.target.value);
                 setWorkflow(null);
                 setResults([]);
+                setApprovalId(null);
                 setError("");
               }}
               placeholder="Describe a task in your own words..."
@@ -173,7 +207,15 @@ export default function Home() {
                   </article>
                 ))}
               </div>
-
+           {approvalId && (
+  <button
+    className="generate-button"
+    type="button"
+    onClick={handleApprove}
+  >
+    Approve workflow
+  </button>
+)}
               <p className="workflow-disclaimer">
                 Read-only actions may run immediately. Changes to business data require approval.
               </p>
