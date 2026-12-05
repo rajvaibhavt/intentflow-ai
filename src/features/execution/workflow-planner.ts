@@ -87,6 +87,20 @@ function getDateRange(prompt: string): {
     december: "12",
   };
 
+const monthFirstRange = prompt.match(
+  /(?:between\s+)?(january|february|march|april|may|june|july|august|september|october|november|december)\s+(\d{1,2}),?\s+(\d{4})\s+(?:and|to|through|until)\s+(january|february|march|april|may|june|july|august|september|october|november|december)\s+(\d{1,2}),?\s+(\d{4})/i
+);
+
+if (monthFirstRange) {
+  const [, startMonth, startDay, startYear, endMonth, endDay, endYear] =
+    monthFirstRange;
+
+  const startDate = `${startYear}-${months[startMonth.toLowerCase()]}-${startDay.padStart(2, "0")}`;
+  const endDate = `${endYear}-${months[endMonth.toLowerCase()]}-${endDay.padStart(2, "0")}`;
+
+  return { startDate, endDate };
+}
+
   if (explicitRange) {
     const [, startDay, startMonth, startYear, endDay, endMonth, endYear] =
       explicitRange;
