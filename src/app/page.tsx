@@ -225,7 +225,10 @@ const handleReject = async () => {
                     
                     <span className="action-state">
   {results.find((result) => result.actionId === action.id)?.status ??
+    <span className="action-state">
+  {results.find((result) => result.actionId === action.id)?.status ??
     action.requiresApproval ? "Requires approval" : action.status}
+</span>}
 </span>
 {results.find((result) => result.actionId === action.id)?.result !==
   undefined && (
