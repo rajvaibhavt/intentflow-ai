@@ -14,8 +14,8 @@ export function createSupabaseWorkflowDataSource(): WorkflowDataSource {
       const { data, error } = await supabase
         .from("orders")
         .select("id, status, created_at")
-        .gte("created_at", `${startDate}T00:00:00Z`)
-        .lt("created_at", `${getNextDate(endDate)}T00:00:00Z`);
+     .gte("created_at", `${startDate}T00:00:00+05:30`)
+.lt("created_at", `${getNextDate(endDate)}T00:00:00+05:30`);
 
       if (error) {
   console.error("Supabase findOrders failed:", error.code, error.message);
@@ -58,8 +58,8 @@ export function createSupabaseWorkflowDataSource(): WorkflowDataSource {
 
       if (date) {
         query = query
-          .gte("created_at", `${date}T00:00:00Z`)
-          .lt("created_at", `${getNextDate(date)}T00:00:00Z`);
+         .gte("created_at", `${date}T00:00:00+05:30`)
+.lt("created_at", `${getNextDate(date)}T00:00:00+05:30`);
       }
 
       const { data, error } = await query;
