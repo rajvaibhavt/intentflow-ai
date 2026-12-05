@@ -195,4 +195,77 @@ describe("planWorkflow", () => {
       "I couldn't identify a supported workflow."
     );
   });
+  it("creates an order update action requiring approval", () => {
+  const orderId = "f39e93f9-07c9-4cc5-b5c7-a1518cf6dbe5";
+
+  const workflow = planWorkflow(`Update order ${orderId} to delivered`);
+
+  expect(workflow.actions).toHaveLength(1);
+  expect(workflow.actions[0]).toMatchObject({
+    type: "update_order_status",
+    requiresApproval: true,
+    parameters: {
+      orderId,
+      status: "delivered",
+    },
+  });
+});
+
+it("supports the American spelling canceled", () => {
+  const workflow = planWorkflow("Find canceled orders");
+
+  const action = workflow.actions.find(
+    (item) => item.type === "filter_orders",
+  );
+
+  expect(action?.parameters.statuses).toContain("cancelled");
+});
+
+it("detects multiple requested order statuses", () => {
+  const workflow = planWorkflow("Find pending and confirmed orders");
+
+  const action = workflow.actions.find(
+    (item) => item.type === "filter_orders",
+  );
+
+  expect(action?.parameters.statuses).toEqual([
+    "pending",
+    "confirmed",
+  ]);
+});
+
+it("does not include delivered orders in undelivered results", () => {
+  const workflow = planWorkflow("Find undelivered orders");
+
+  const action = workflow.actions.find(
+    (item) => item.type === "filter_orders",
+  );
+
+  expect(action?.parameters.statuses).not.toContain("delivered");
+  expect(action?.parameters.statuses).not.toContain("cancelled");
+});
+
+it("rejects an impossible date range", () => {
+  expect(() =>
+    planWorkflow(
+      "Find orders from 30 February 2026 to 5 March 2026",
+    ),
+  ).toThrow("Please provide a valid date range.");
+});
+
+it("trims whitespace from the original prompt", () => {
+  const workflow = planWorkflow("  Find failed payments  ");
+
+  expect(workflow.originalPrompt).toBe("Find failed payments");
+});
+
+it("generates valid workflow metadata", () => {
+  const workflow = planWorkflow("Find failed payments");
+
+  expect(workflow.id).toBeTruthy();
+  expect(workflow.title).toBe("Business Operations Workflow");
+  expect(workflow.status).toBe("draft");
+  expect(Number.isNaN(Date.parse(workflow.createdAt))).toBe(false);
+  expect(workflow.updatedAt).toBe(workflow.createdAt);
+});
 });
