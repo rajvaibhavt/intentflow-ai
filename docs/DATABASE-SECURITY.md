@@ -105,3 +105,22 @@ The following items still require verification:
 This document records the checks performed during this review. It is not a complete security certification or a substitute for testing database access using separate user accounts.
 
 The inspected database policy and permission changes were applied through the Supabase Dashboard or SQL Editor. They are not currently represented as version-controlled SQL migrations in this repository.
+
+## 8. SECURITY DEFINER Function Hardening
+
+Both workflow approval functions were reviewed and hardened.
+
+| Setting | approve_workflow_approval | reject_workflow_approval |
+|---|---|---|
+| Owner | postgres | postgres |
+| SECURITY DEFINER | true | true |
+| search_path | Empty | Empty |
+
+The rejection function was updated using:
+
+ALTER FUNCTION public.reject_workflow_approval(uuid)
+SET search_path = '';
+
+The approval function already had an empty search_path.
+
+Both functions use schema-qualified database object references and validate the authenticated user's ID and pending approval status.
