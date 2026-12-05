@@ -1,0 +1,130 @@
+
+.payments-heading {
+  margin-bottom: 28px;
+}
+
+.payments-heading h1 {
+  font-size: 28px;
+  font-weight: 650;
+  color: #111827;
+  margin-bottom: 8px;
+}
+
+.payments-heading p {
+  color: #64748b;
+  font-size: 15px;
+}
+
+.payments-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 30px;
+}
+
+.payments-summary-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 22px;
+}
+
+.payments-summary-card span {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.payments-summary-card h2 {
+  color: #111827;
+  font-size: 30px;
+  margin-top: 12px;
+}
+
+.payments-list-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.payments-list-heading h2 {
+  font-size: 19px;
+  color: #111827;
+}
+
+.payments-list-heading span {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.payments-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.payment-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 22px 24px;
+}
+
+.payment-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.payment-card-top h3 {
+  font-size: 16px;
+  font-weight: 600;
+  color: #111827;
+  margin-bottom: 8px;
+}
+
+.payment-card-top p {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.payment-status {
+  background: #fee2e2;
+  color: #b91c1c;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.payment-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 18px;
+  padding-top: 15px;
+  border-top: 1px solid #f1f5f9;
+  color: #64748b;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.payments-empty {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 24px;
+  color: #64748b;
+}
+
+@media (max-width: 600px) {
+  .payment-card {
+    padding: 18px;
+  }
+
+  .payment-meta {
+    flex-direction: column;
+    gap: 8px;
+  }
+}

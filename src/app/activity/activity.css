@@ -1,0 +1,91 @@
+
+.activity-heading {
+  margin-bottom: 28px;
+}
+
+.activity-heading h1 {
+  font-size: 28px;
+  font-weight: 650;
+  color: #111827;
+  margin-bottom: 8px;
+}
+
+.activity-heading p {
+  color: #64748b;
+  font-size: 15px;
+}
+
+.activity-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.activity-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 22px 24px;
+}
+
+.activity-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.activity-card-top h2 {
+  font-size: 17px;
+  font-weight: 600;
+  color: #111827;
+  margin-bottom: 8px;
+}
+
+.activity-card-top p {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.activity-status {
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+.activity-status-approved {
+  color: #166534;
+  background: #dcfce7;
+}
+
+.activity-status-rejected {
+  color: #b91c1c;
+  background: #fee2e2;
+}
+
+.activity-status-pending {
+  color: #92400e;
+  background: #fef3c7;
+}
+
+.activity-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid #f1f5f9;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.activity-empty {
+  padding: 24px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  color: #64748b;
+}
