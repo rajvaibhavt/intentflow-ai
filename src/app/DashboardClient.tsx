@@ -223,9 +223,9 @@ const handleReject = async () => {
                       <h3>{action.description}</h3>
                       <p>{action.type.replaceAll("_", " ")}</p>
                     
-                    <span className="action-state">
+          <span className="action-state">
   {results.find((result) => result.actionId === action.id)?.status ??
-    action.requiresApproval ? "Requires approval" : action.status}
+    (action.requiresApproval ? "Requires approval" : action.status)}
 </span>
 {results.find((result) => result.actionId === action.id)?.result !==
   undefined && (
