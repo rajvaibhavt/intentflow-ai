@@ -1,0 +1,139 @@
+
+.settings-heading {
+  margin-bottom: 28px;
+}
+
+.settings-heading h1 {
+  margin: 0 0 8px;
+  color: #111827;
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.settings-heading p {
+  margin: 0;
+  color: #64748b;
+  font-size: 15px;
+}
+
+.settings-section {
+  margin-bottom: 24px;
+  padding: 26px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+}
+
+.settings-section-heading {
+  margin-bottom: 24px;
+}
+
+.settings-section-heading h2 {
+  margin: 0 0 7px;
+  color: #172033;
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.settings-section-heading p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.settings-profile {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid #eef2f7;
+}
+
+.settings-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  flex-shrink: 0;
+  border-radius: 14px;
+  background: #4f46e5;
+  color: #ffffff;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.settings-profile h3 {
+  margin: 0 0 5px;
+  color: #172033;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.settings-profile p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.settings-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  padding-top: 24px;
+}
+
+.settings-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 0;
+  border-bottom: 1px solid #eef2f7;
+}
+
+.settings-detail span {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.settings-detail strong {
+  color: #172033;
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.settings-danger {
+  border-color: #fee2e2;
+}
+
+.settings-signout-button {
+  padding: 11px 20px;
+  border: none;
+  border-radius: 9px;
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.settings-signout-button:hover {
+  background: #b91c1c;
+}
+
+@media (max-width: 650px) {
+  .settings-heading h1 {
+    font-size: 25px;
+  }
+
+  .settings-section {
+    padding: 18px;
+  }
+
+  .settings-details {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}
