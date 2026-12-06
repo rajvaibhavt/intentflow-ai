@@ -1,3 +1,4 @@
+
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const {
@@ -58,21 +59,50 @@ function mockSupabase({
   user = { id: "user-1" },
   authError = null,
   approvalData = { id: "approval-1" },
-  insertError = null,
+  reportData = { id: "report-1" },
+  approvalInsertError = null,
+  reportInsertError = null,
 }: {
   user?: { id: string } | null;
   authError?: unknown;
   approvalData?: { id: string } | null;
-  insertError?: unknown;
+  reportData?: { id: string } | null;
+  approvalInsertError?: unknown;
+  reportInsertError?: unknown;
 } = {}) {
-  const single = vi.fn().mockResolvedValue({
+  const approvalSingle = vi.fn().mockResolvedValue({
     data: approvalData,
-    error: insertError,
+    error: approvalInsertError,
   });
 
-  const select = vi.fn().mockReturnValue({ single });
+  const reportSingle = vi.fn().mockResolvedValue({
+    data: reportData,
+    error: reportInsertError,
+  });
 
-  const insert = vi.fn().mockReturnValue({ select });
+  const approvalSelect = vi.fn().mockReturnValue({
+    single: approvalSingle,
+  });
+
+  const reportSelect = vi.fn().mockReturnValue({
+    single: reportSingle,
+  });
+
+  const approvalInsert = vi.fn().mockReturnValue({
+    select: approvalSelect,
+  });
+
+  const reportInsert = vi.fn().mockReturnValue({
+    select: reportSelect,
+  });
+
+  const from = vi.fn((table: string) => {
+    if (table === "generated_reports") {
+      return { insert: reportInsert };
+    }
+
+    return { insert: approvalInsert };
+  });
 
   mockCreateClient.mockResolvedValue({
     auth: {
@@ -81,10 +111,14 @@ function mockSupabase({
         error: authError,
       }),
     },
-    from: vi.fn().mockReturnValue({ insert }),
+    from,
   });
 
-  return { insert };
+  return {
+    from,
+    approvalInsert,
+    reportInsert,
+  };
 }
 
 describe("POST /api/workflows/execute", () => {
@@ -143,6 +177,124 @@ describe("POST /api/workflows/execute", () => {
       workflow,
       results: [],
       approvalId: null,
+      savedReports: [],
+      reportSaveErrors: [],
+    });
+  });
+
+  it("saves a generated report to Supabase", async () => {
+    const { from, reportInsert } = mockSupabase();
+
+    const reportWorkflow = {
+      ...workflow,
+      actions: [
+        {
+          id: "report-action-1",
+          type: "generate_report",
+          parameters: {
+            title: "Weekly Orders Report",
+            format: "summary",
+            reportType: "orders",
+            startDate: "2026-11-30",
+            endDate: "2026-12-06",
+          },
+        },
+      ],
+    };
+
+    const reportResult = {
+      title: "Weekly Orders Report",
+      format: "summary",
+      reportType: "orders",
+      summary: {
+        totalOrders: 7,
+        totalFailedPayments: 2,
+      },
+    };
+
+    mockPlanWorkflow.mockReturnValue(reportWorkflow);
+
+    mockExecuteWorkflow.mockResolvedValue([
+      {
+        actionId: "report-action-1",
+        status: "completed",
+        result: reportResult,
+      },
+    ]);
+
+    const response = await POST(
+      createRequest('{"prompt":"Generate an orders report"}'),
+    );
+
+    expect(response.status).toBe(200);
+    expect(from).toHaveBeenCalledWith("generated_reports");
+
+    expect(reportInsert).toHaveBeenCalledWith({
+      user_id: "user-1",
+      title: "Weekly Orders Report",
+      report_type: "orders",
+      start_date: "2026-11-30",
+      end_date: "2026-12-06",
+      report_data: reportResult,
+    });
+
+    expect(await response.json()).toMatchObject({
+      savedReports: [
+        {
+          actionId: "report-action-1",
+          reportId: "report-1",
+        },
+      ],
+      reportSaveErrors: [],
+    });
+  });
+
+  it("returns a report save error when Supabase insert fails", async () => {
+    mockSupabase({
+      reportInsertError: { message: "Database error" },
+    });
+
+    const reportWorkflow = {
+      ...workflow,
+      actions: [
+        {
+          id: "report-action-1",
+          type: "generate_report",
+          parameters: {
+            title: "Weekly Orders Report",
+            format: "summary",
+            reportType: "orders",
+            startDate: "2026-11-30",
+            endDate: "2026-12-06",
+          },
+        },
+      ],
+    };
+
+    mockPlanWorkflow.mockReturnValue(reportWorkflow);
+
+    mockExecuteWorkflow.mockResolvedValue([
+      {
+        actionId: "report-action-1",
+        status: "completed",
+        result: { totalOrders: 7 },
+      },
+    ]);
+
+    const response = await POST(
+      createRequest('{"prompt":"Generate an orders report"}'),
+    );
+
+    expect(response.status).toBe(200);
+
+    expect(await response.json()).toMatchObject({
+      savedReports: [],
+      reportSaveErrors: [
+        {
+          actionId: "report-action-1",
+          error: "Report was generated but could not be saved.",
+        },
+      ],
     });
   });
 
@@ -164,12 +316,14 @@ describe("POST /api/workflows/execute", () => {
         { actionId: "update-1", status: "requires_approval" },
       ],
       approvalId: "approval-1",
+      savedReports: [],
+      reportSaveErrors: [],
     });
   });
 
   it("returns an error when saving pending approval fails", async () => {
     mockSupabase({
-      insertError: { message: "Database error" },
+      approvalInsertError: { message: "Database error" },
     });
 
     mockExecuteWorkflow.mockResolvedValue([

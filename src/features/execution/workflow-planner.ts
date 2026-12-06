@@ -252,19 +252,32 @@ if (updateMatch) {
     });
   }
 
-  if (normalizedPrompt.includes("report")) {
-    actions.push({
-      id: createId(),
-      type: "generate_report",
-      description: "Generate a report based on the requested results.",
-      status: "pending",
-      requiresApproval: false,
-      parameters: {
-        title: "Business Operations Report",
-        format: "summary",
-      },
-    });
-  }
+ 
+if (normalizedPrompt.includes("report")) {
+  const reportType = normalizedPrompt.includes("payment")
+    ? "payments"
+    : normalizedPrompt.includes("order")
+      ? "orders"
+      : "operations";
+
+  const dateRange = getDateRange(normalizedPrompt);
+
+  actions.push({
+    id: createId(),
+    type: "generate_report",
+    description: `Generate a ${reportType} report.`,
+    status: "pending",
+    requiresApproval: false,
+    parameters: {
+      title: `${reportType.charAt(0).toUpperCase()}${reportType.slice(1)} Report`,
+      format: "summary",
+      reportType,
+      startDate: dateRange.startDate,
+      endDate: dateRange.endDate,
+    },
+  });
+}
+
 
   if (actions.length === 0) {
     throw new Error(
