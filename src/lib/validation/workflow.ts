@@ -18,6 +18,12 @@ const ActionStatusSchema = z.enum([
   "skipped",
 ]);
 
+const ReportTypeSchema = z.enum([
+  "orders",
+  "payments",
+  "operations",
+]);
+
 const WorkflowActionSchema = z.discriminatedUnion("type", [
   z.object({
     id: z.string().min(1),
@@ -63,8 +69,20 @@ const WorkflowActionSchema = z.discriminatedUnion("type", [
     requiresApproval: z.boolean(),
     parameters: z.object({
       title: z.string().min(1),
-      format: z.enum(["summary", "csv", "pdf"]),
-    }).strict(),
+      format: z.literal("summary"),
+      reportType: ReportTypeSchema,
+      startDate: z.string().date().optional(),
+      endDate: z.string().date().optional(),
+    }).strict().refine(
+      (parameters) =>
+        !parameters.startDate ||
+        !parameters.endDate ||
+        parameters.startDate <= parameters.endDate,
+      {
+        message: "Report start date must not be after its end date.",
+        path: ["endDate"],
+      },
+    ),
   }).strict(),
 
   z.object({
@@ -103,3 +121,4 @@ export type WorkflowAction = z.infer<typeof WorkflowActionSchema>;
 export type WorkflowActionType = WorkflowAction["type"];
 export type WorkflowStatus = Workflow["status"];
 export type ActionStatus = WorkflowAction["status"];
+export type ReportType = z.infer<typeof ReportTypeSchema>;

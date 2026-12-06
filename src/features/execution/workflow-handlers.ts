@@ -1,3 +1,4 @@
+
 import type {
   WorkflowActionType,
 } from "@/lib/validation/workflow";
@@ -20,9 +21,16 @@ export function createWorkflowHandlers(
     },
 
     filter_orders: async (action) => {
-  if (action.type !== "filter_orders") throw new Error("Invalid action type.");
-  return dataSource.filterOrders(action.parameters.startDate,action.parameters.endDate,action.parameters.statuses);
-},
+      if (action.type !== "filter_orders") {
+        throw new Error("Invalid action type.");
+      }
+
+      return dataSource.filterOrders(
+        action.parameters.startDate,
+        action.parameters.endDate,
+        action.parameters.statuses,
+      );
+    },
 
     find_failed_payments: async (action) => {
       if (action.type !== "find_failed_payments") {
@@ -37,10 +45,44 @@ export function createWorkflowHandlers(
         throw new Error("Invalid action type.");
       }
 
+      const { orders, failedPayments } =
+        await dataSource.getReportData(
+          action.parameters.reportType,
+          action.parameters.startDate,
+          action.parameters.endDate,
+        );
+
+      const ordersByStatus = orders.reduce<Record<string, number>>(
+        (counts, order) => {
+          counts[order.status] = (counts[order.status] ?? 0) + 1;
+          return counts;
+        },
+        {},
+      );
+
+      const failuresByReason = failedPayments.reduce<
+        Record<string, number>
+      >((counts, payment) => {
+        const reason = payment.failureReason || "Unknown";
+        counts[reason] = (counts[reason] ?? 0) + 1;
+        return counts;
+      }, {});
+
       return {
         title: action.parameters.title,
         format: action.parameters.format,
-        status: "report generation not implemented",
+        reportType: action.parameters.reportType,
+        dateRange: {
+          startDate: action.parameters.startDate ?? null,
+          endDate: action.parameters.endDate ?? null,
+        },
+        summary: {
+          totalOrders: orders.length,
+          ordersByStatus,
+          totalFailedPayments: failedPayments.length,
+          failuresByReason,
+        },
+        generatedAt: new Date().toISOString(),
       };
     },
 
